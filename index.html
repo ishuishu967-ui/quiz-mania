@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Mania - School Exhibition</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#141e46,#4b2b82);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  background: white;
+  color: #222;
+  width: 100%;
+  max-width: 520px;
+  padding: 28px;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 10px 35px #0005;
+}
+
+h1 { color: #5735a5; }
+
+button {
+  background: #6538bd;
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 12px;
+}
+
+button:hover { background: #432080; }
+
+.option {
+  background: #eee9fa;
+  color: #29213c;
+  border: 2px solid transparent;
+}
+
+.option:disabled { opacity: 1; cursor: default; }
+
+.option.correct {
+  background: #d3f8dc;
+  border-color: #279447;
+}
+
+.option.wrong {
+  background: #ffdddd;
+  border-color: #dc4545;
+}
+
+#quiz, #result { display: none; }
+
+#feedback {
+  font-weight: bold;
+  min-height: 25px;
+}
+
+#progress {
+  color: #6538bd;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="home">
+  <h1>🌟 QUIZ MANIA 🌟</h1>
+  <h3>The Ultimate Knowledge Challenge</h3>
+  <p>Welcome to our School Exhibition!</p>
+  <p>Test your knowledge with 10 exciting questions.</p>
+  <p>Are you ready?</p>
+  <button onclick="startQuiz()">START QUIZ 🚀</button>
+</div>
+
+<div id="quiz">
+  <p id="progress"></p>
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <p id="feedback"></p>
+  <button id="next" onclick="nextQuestion()" style="display:none">
+    NEXT QUESTION →
+  </button>
+</div>
+
+<div id="result">
+  <h1>🎉 Quiz Completed!</h1>
+  <h2 id="score"></h2>
+  <p id="message"></p>
+  <button onclick="startQuiz()">PLAY AGAIN 🔄</button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+ q:"Which planet is known as the Red Planet?",
+ a:["Earth","Mars","Venus","Jupiter"],
+ correct:1
+},
+{
+ q:"What does CPU stand for?",
+ a:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],
+ correct:0
+},
+{
+ q:"Who wrote the National Anthem of India?",
+ a:["Mahatma Gandhi","Rabindranath Tagore","Bankim Chandra Chatterjee","Sarojini Naidu"],
+ correct:1
+},
+{
+ q:"Which gas do plants absorb during photosynthesis?",
+ a:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],
+ correct:2
+},
+{
+ q:"What is 12 × 8?",
+ a:["84","96","108","88"],
+ correct:1
+},
+{
+ q:"Which is the largest ocean in the world?",
+ a:["Indian Ocean","Atlantic Ocean","Arctic Ocean","Pacific Ocean"],
+ correct:3
+},
+{
+ q:"Which device is used to input text into a computer?",
+ a:["Monitor","Keyboard","Speaker","Printer"],
+ correct:1
+},
+{
+ q:"How many sides does a hexagon have?",
+ a:["Five","Six","Seven","Eight"],
+ correct:1
+},
+{
+ q:"Which part of a plant absorbs water from the soil?",
+ a:["Flower","Leaf","Root","Stem"],
+ correct:2
+},
+{
+ q:"Which language is mainly used to structure web pages?",
+ a:["HTML","Python","C++","Java"],
+ correct:0
+}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function startQuiz() {
+  current = 0;
+  score = 0;
+  document.getElementById("home").style.display = "none";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+
+  document.getElementById("progress").textContent =
+    "Question " + (current + 1) + " of " + questions.length;
+
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display = "none";
+
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+
+  q.a.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.className = "option";
+    btn.onclick = () => checkAnswer(index, btn);
+    box.appendChild(btn);
+  });
+}
+
+function checkAnswer(index, selected) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  if (index === q.correct) {
+    score++;
+    selected.classList.add("correct");
+    document.getElementById("feedback").textContent =
+      "✅ Correct Answer!";
+  } else {
+    selected.classList.add("wrong");
+    buttons[q.correct].classList.add("correct");
+    document.getElementById("feedback").textContent =
+      "❌ Incorrect! The correct answer is " + q.a[q.correct];
+  }
+
+  document.getElementById("next").style.display = "block";
+}
+
+function nextQuestion() {
+  current++;
+
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("score").textContent =
+    "Your Score: " + score + " / 10";
+
+  let message = "Good try! Keep learning and keep growing.";
+
+  if (score === 10) message = "🏆 Excellent! Perfect Score!";
+  else if (score >= 7) message = "🌟 Amazing! Great knowledge!";
+  else if (score >= 4) message = "👏 Well done! Keep practising!";
+
+  document.getElementById("message").textContent = message;
+}
+
+</script>
+</body>
+</html>
